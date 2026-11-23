@@ -75,6 +75,26 @@ describe('Tabs component', () => {
     localStorage.removeItem('tabs-last-id')
   })
 
+  it('does not move focus to a tab when localStorage is unavailable', () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const getItem = vi
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation(() => {
+        throw new DOMException(
+          'The operation is insecure.',
+          'SecurityError'
+        )
+      })
+
+    render(<Tabs {...props} data={tablistData} selectedKey="second" />)
+    fireEvent.load(window)
+
+    expect(document.activeElement).toBe(document.body)
+
+    getItem.mockRestore()
+    log.mockRestore()
+  })
+
   it('should not trigger setState warnings when using shared state with ContentWrapper', () => {
     const consoleError = vi
       .spyOn(console, 'error')
@@ -1217,6 +1237,23 @@ describe('A single Tab component', () => {
     const content = document.querySelector('div[role="tabpanel"]')
     const { container } = render(contentWrapperData.third)
     expect(content.innerHTML).toBe(container.innerHTML)
+  })
+
+  it('moves focus to the first and last tab on Home and End when the keys are numbers', () => {
+    render(<Tabs {...props} data={tablistDataWithContent} />)
+
+    const tablist = document.querySelector('div[role="tablist"]')
+    fireEvent.click(document.querySelector('button[data-tab-key="2"]'))
+
+    fireEvent.keyDown(tablist, { key: 'Home' })
+    expect(document.activeElement).toBe(
+      document.querySelector('button[data-tab-key="1"]')
+    )
+
+    fireEvent.keyDown(tablist, { key: 'End' })
+    expect(document.activeElement).toBe(
+      document.querySelector('button[data-tab-key="3"]')
+    )
   })
 
   it('has to work with "data only" property containing a "content"', () => {

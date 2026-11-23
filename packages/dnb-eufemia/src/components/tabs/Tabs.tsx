@@ -367,7 +367,7 @@ function TabsComponent(ownProps: TabsProps) {
         warn('Tabs: Failed to read last used tab from localStorage:', e)
       }
     }
-    return -1
+    return null
   }
 
   const saveLastUsedTab = () => {
@@ -762,6 +762,20 @@ function TabsComponent(ownProps: TabsProps) {
     previousSelectionKeyRef.current = selectedKey
   }, [data, selectedKey, updateSelection])
 
+  useIsomorphicLayoutEffect(() => {
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined
+    }
+
+    // Focus spacing changes the tab positions without resizing the tablist.
+    const observer = new ResizeObserver(() => updateSelection())
+    tablistRef.current
+      ?.querySelectorAll('.dnb-tabs__button__snap')
+      .forEach((tab) => observer.observe(tab))
+
+    return () => observer.disconnect()
+  }, [data, updateSelection])
+
   const onResizeHandler = useCallback(() => {
     const scrollbarVisible = checkHasScrollbar()
     setHasScrollbar(scrollbarVisible)
@@ -875,14 +889,14 @@ function TabsComponent(ownProps: TabsProps) {
   // Navigation handlers
   const focusFirstTab = (e: KeyboardEvent) => {
     const key = dataRef.current[0].key
-    focusTab(key, e, 'step')
+    focusTab(key, e)
     scrollToTab({ type: 'focus' })
   }
 
   const focusLastTab = (e: KeyboardEvent) => {
     const d = dataRef.current
     const key = d[d.length - 1].key
-    focusTab(key, e, 'step')
+    focusTab(key, e)
     scrollToTab({ type: 'focus' })
   }
 
