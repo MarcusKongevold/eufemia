@@ -722,7 +722,6 @@ const makeDesignTokenSCSS = async ({
   scopeSelector = ':root',
   appendToFile = false,
   referencePrefixOverride,
-  filter = (json) => json,
   referencedVariables,
   colorScheme,
 }: {
@@ -740,16 +739,12 @@ const makeDesignTokenSCSS = async ({
   appendToFile?: boolean
   /** force all foundation references to this prefix */
   referencePrefixOverride?: string
-  /** Optional filter function that transforms the source before generating */
-  filter?: (json: FigmaExport) => FigmaNode
   referencedVariables?: Set<string>
   colorScheme?: 'light' | 'dark'
 }) => {
   try {
     const tokenList = convertToTokenList(
-      filter(
-        JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf-8'))
-      ),
+      JSON.parse(fs.readFileSync(path.resolve(inputPath), 'utf-8')),
       figmaSetId
     )
 
@@ -1252,26 +1247,18 @@ const runDesignTokenFactory = async () => {
     in: string
     out: string
     figmaSetId: FigmaSetId
-    filter: (json: FigmaExport) => FigmaNode
   }> = [
     {
       theme: 'ui',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/ui/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-      }),
     },
     {
       theme: 'sbanken',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/sbanken/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      filter: (json) => ({
-        [foundationPrefixMap.sbanken.figma]:
-          json[foundationPrefixMap.sbanken.figma],
-      }),
     },
     // @deprecated Transitional "coconut" brand, removed later
     {
@@ -1279,28 +1266,12 @@ const runDesignTokenFactory = async () => {
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/coconut/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      // A few tokens reference the DNB and Sbanken sets, so they are kept.
-      // Unreferenced variables are filtered out before the file is written.
-      filter: (json) => ({
-        [foundationPrefixMap.coconut.figma]:
-          json[foundationPrefixMap.coconut.figma],
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-        [foundationPrefixMap.sbanken.figma]:
-          json[foundationPrefixMap.sbanken.figma],
-      }),
     },
     {
       theme: 'carnegie',
       in: `./src/style/themes/figma/${TOKEN_SETS.colors.fileName}`,
       out: './src/style/themes/carnegie/foundation.scss',
       figmaSetId: TOKEN_SETS.colors.targetVariableSetId,
-      // A few tokens reference the DNB set, so it is kept.
-      // Unreferenced variables are filtered out before the file is written.
-      filter: (json) => ({
-        [foundationPrefixMap.carnegie.figma]:
-          json[foundationPrefixMap.carnegie.figma],
-        [foundationPrefixMap.ui.figma]: json[foundationPrefixMap.ui.figma],
-      }),
     },
   ]
 
@@ -1359,7 +1330,6 @@ const runDesignTokenFactory = async () => {
         inputPath: file.in,
         outputPath: file.out,
         figmaSetId: file.figmaSetId,
-        filter: file.filter,
         referencedVariables: referencedVariablesByTheme.get(file.theme),
       })
     )
