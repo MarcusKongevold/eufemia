@@ -305,17 +305,24 @@ export const iconContrastPairs = [
 const acceptedContrastChanges = [
   {
     theme: 'Coconut light',
-    foreground: '--token-color-text-error',
-    background: '--token-color-background-neutral-base',
-    before: ['#d8134b', '#f2f2f7'],
-    after: ['#c82610', '#dedfd8'],
+    foreground: '--token-color-text-neutral-alternative',
+    background: '--token-color-background-neutral-alternative',
+    before: ['#625d50', '#dedfd8'],
+    after: ['#625d50', '#b7b6ab'],
   },
   {
     theme: 'Coconut light',
     foreground: '--token-color-text-error',
     background: '--token-color-background-neutral-alternative',
-    before: ['#d8134b', '#ebebf1'],
-    after: ['#c82610', '#dedfd8'],
+    before: ['#c82610', '#dedfd8'],
+    after: ['#c82610', '#b7b6ab'],
+  },
+  {
+    theme: 'Coconut dark',
+    foreground: '--token-color-text-error',
+    background: '--token-color-background-neutral-alternative',
+    before: ['#ff5a5a', '#18110b'],
+    after: ['#ff5a5a', '#392e23'],
   },
 ]
 

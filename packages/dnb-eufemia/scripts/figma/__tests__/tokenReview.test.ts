@@ -124,21 +124,23 @@ const coconutMode = (
   },
 ]
 
-it('reports the two accepted Coconut error contrast changes without failing', () => {
-  const result = reviewTokenChanges(
-    coconutMode('#d8134b', '#f2f2f7', '#ebebf1'),
-    coconutMode('#c82610', '#dedfd8')
-  )
+it('reports the two accepted Coconut contrast changes without failing', () => {
+  const before = coconutMode('#c82610', '#fff', '#dedfd8')
+  const after = coconutMode('#c82610', '#fff', '#b7b6ab')
+  for (const { tokens } of [...before, ...after]) {
+    tokens['--token-color-text-neutral-alternative'] = '#625d50'
+  }
+  const result = reviewTokenChanges(before, after)
 
   expect(result.regressions).toEqual([])
   expect(result.markdown).toContain(
     '## Accepted temporary contrast regressions'
   )
   expect(result.markdown).toContain(
-    'Coconut light: --token-color-text-error on --token-color-background-neutral-base (4.57:1 → 4.18:1; target 4.5:1)'
+    'Coconut light: --token-color-text-neutral-alternative on --token-color-background-neutral-alternative (4.89:1 → 3.22:1; target 4.5:1)'
   )
   expect(result.markdown).toContain(
-    'Coconut light: --token-color-text-error on --token-color-background-neutral-alternative (4.30:1 → 4.18:1; target 4.5:1)'
+    'Coconut light: --token-color-text-error on --token-color-background-neutral-alternative (4.18:1 → 2.75:1; target 4.5:1)'
   )
   expect(result.markdown).toContain(
     'https://github.com/dnbexperience/eufemia/pull/10759#issuecomment-6917082027'
@@ -187,8 +189,8 @@ it.each(['DNB light', 'Coconut dark'] as const)(
 )
 
 it('keeps unrelated Coconut contrast regressions failing', () => {
-  const before = coconutMode('#d8134b', '#f2f2f7', '#ebebf1')
-  const after = coconutMode('#c82610', '#dedfd8')
+  const before = coconutMode('#c82610', '#fff', '#dedfd8')
+  const after = coconutMode('#c82610', '#fff', '#b7b6ab')
   before[0].tokens['--token-color-background-info-subtle'] = '#f2f2f7'
   after[0].tokens['--token-color-background-info-subtle'] = '#dedfd8'
 
